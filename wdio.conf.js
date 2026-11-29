@@ -24,7 +24,7 @@ exports.config = {
 
     specs: [
         // ToDo: define location for spec files here
-        './test/specs/epam.spec.js',
+        './test/features/**/*.feature',
     ],
     // Patterns to exclude.
     exclude: [
@@ -118,7 +118,7 @@ exports.config = {
     //
     // Make sure you have the wdio adapter package for the specific framework installed
     // before running any tests.
-    framework: 'mocha',
+    framework: 'cucumber',
     
     //
     // The number of times to retry the entire specfile when it fails as a whole
@@ -137,9 +137,9 @@ exports.config = {
 
     // Options to be passed to Mocha.
     // See the full list at http://mochajs.org/
-    mochaOpts: {
-        ui: 'bdd',
-        timeout: 60000
+    cucumberOpts: {
+        require: ['./test/step-definitions/**/*.js'],
+        timeout: 60000,
     },
 
     //
@@ -236,19 +236,19 @@ exports.config = {
      * @param {boolean} result.passed    true if test has passed, otherwise false
      * @param {object}  result.retries   information about spec related retries, e.g. `{ attempts: 0, limit: 0 }`
      */
-    afterTest: async function(test, context, { error, result, duration, passed, retries }) {
-    if (!passed) {
+    afterScenario: async function(world, result) {
+    if (!result.passed) {
         const screenshotDir = './screenshots';
 
         if (!fs.existsSync(screenshotDir)) {
             fs.mkdirSync(screenshotDir, { recursive: true });
         }
 
-        const testName = test.title.replace(/[^a-zA-Z0-9]/g, '_');
+        const scenarioName = world.pickle.name.replace(/[^a-zA-Z0-9]/g, '_');
         const browserName = browser.capabilities.browserName;
 
         await browser.saveScreenshot(
-            `${screenshotDir}/${browserName}_${testName}.png`
+            `${screenshotDir}/${browserName}_${scenarioName}.png`
         );
     }
 },
