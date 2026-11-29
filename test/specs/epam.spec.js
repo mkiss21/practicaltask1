@@ -1,60 +1,42 @@
+const HomePage = require('../pageobjects/home.page');
+const AboutPage = require('../pageobjects/about.page');
+
 describe('EPAM website', () => {
   it('should open the EPAM homepage', async () => {
-    await browser.url('https://www.epam.com');
+    await HomePage.open();
 
     await expect(browser).toHaveTitle(
       expect.stringContaining('EPAM'),
     );
   });
 
-it('should navigate to the Careers page', async () => {
-  await browser.url('https://www.epam.com');
+  it('should navigate to the Careers page', async () => {
+    await HomePage.open();
+    await HomePage.openCareers();
 
-  const careersLinks = await $$('=Careers');
+    await expect(browser).toHaveUrl(
+      expect.stringContaining('/careers'),
+    );
+  });
 
-  for (const link of careersLinks) {
-    if (await link.isDisplayed()) {
-      await link.click();
-      break;
-    }
-  }
+  it('should display the About page heading', async () => {
+    await AboutPage.open();
 
-  await expect(browser).toHaveUrl(
-    expect.stringContaining('/careers'),
-  );
-});
+    await expect(AboutPage.heading).toBeDisplayed();
+  });
 
-it('should display the About page heading', async () => {
-  await browser.url('https://www.epam.com/about');
+  it('should display the main navigation on the homepage', async () => {
+    await HomePage.open();
 
-  const heading = await $('//h1');
+    await expect(HomePage.navigation).toBeDisplayed();
+  });
 
-  await expect(heading).toBeDisplayed();
-});
+  it('should navigate to the Services page', async () => {
+    await HomePage.open();
+    await HomePage.openServices();
 
-it('should display the main navigation on the homepage', async () => {
-  await browser.url('https://www.epam.com');
-
-  const navigation = await $('header');
-
-  await expect(navigation).toBeDisplayed();
-});
-
-it('should navigate to the Services page', async () => {
-  await browser.url('https://www.epam.com');
-
-  const servicesLinks = await $$('*=Services');
-
-  for (const link of servicesLinks) {
-    if (await link.isDisplayed()) {
-      await link.click();
-      break;
-    }
-  }
-
-  await expect(browser).toHaveUrl(
-    expect.stringContaining('/services'),
-  );
-});
-
+    await expect(browser).toHaveUrl(
+      expect.stringContaining('/services'),
+    );
+  });
 });
